@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--
-  ModelLab 1.5.31 – Editor für UML-Diagramme, Datenbankmodelle und Algorithmen
+  ModelLab 1.5.32 – Editor für UML-Diagramme, Datenbankmodelle und Algorithmen
   (vereint UMLab, DBLab und AlgoLab)
   © 2026 Patrick Tschorn
   Weitergabe und Veränderung nur mit Genehmigung.
@@ -850,7 +850,7 @@ html.propc:not(.propx) .props .cvlnote{display:none}
 'use strict';
 /* Welche Diagrammbereiche aktiv sind, steht ganz oben in der Datei (DGS_MODULES). */
 const MODULES=Object.assign({uml:true,db:true,algo:true,aufgaben:true},(typeof window!=='undefined'&&window.DGS_MODULES)||{});
-const APP_NAME='ModelLab',APP_VER='1.5.31';
+const APP_NAME='ModelLab',APP_VER='1.5.32';
 const APP_LOGO='<rect width="64" height="64" rx="14" fill="#058B8C"/><path d="M26 9h12M28.5 9v13.5L16 45.5A4 4 0 0 0 19.5 51.5h25a4 4 0 0 0 3.5-6L35.5 22.5V9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M21.5 38h21" stroke="#fff" stroke-width="1.8" opacity=".5"/><rect x="21" y="41" width="8.5" height="6.5" rx="1.5" fill="#fff"/><path d="M29.5 44.2h3.5" stroke="#fff" stroke-width="1.8"/><path d="M38.5 40.2l4 4-4 4-4-4z" fill="#fff"/>';
 const CATS={
   uml:{key:'uml',name:'UML',title:'UML-Diagramme',brand:'UMLab',pfx:'umld-',fmt:'umlab',fmts:['umlab','uml-designer','uml-werkstatt'],
@@ -4047,7 +4047,7 @@ function noteWrap(L,F,pad,uw){const W=(uw?+uw:NOTE_MAXW)-pad;const m=t=>tw(t,F.f
 /* ---------- Pins im Aktivitätsdiagramm (ab 1.5.31): Pfeil endet am Pin-Rand, Beschriftung außen und frei verschiebbar ---------- */
 const PIN_S=13;
 pinAnchorPt=function(A,nodeId,pinId){const n=nodeOf(nodeId);if(!n||!Array.isArray(n.pins))return null;const pn=n.pins.find(x=>x.id===pinId);if(!pn)return null;
-  const P=pinXY(pn,A.w,A.h),h=PIN_S/2,s=pn.side||'r';const o=s==='l'?{x:-h,y:0}:s==='t'?{x:0,y:-h}:s==='b'?{x:0,y:h}:{x:h,y:0};return{x:A.x+P.x+o.x,y:A.y+P.y+o.y};};
+  const P=pinXY(pn,A.w,A.h),h=PIN_S/2+1.5,s=pn.side||'r';const o=s==='l'?{x:-h,y:0}:s==='t'?{x:0,y:-h}:s==='b'?{x:0,y:h}:{x:h,y:0};return{x:A.x+P.x+o.x,y:A.y+P.y+o.y};};
 drawPins=function(g,n,w,h){if(!Array.isArray(n.pins)||!n.pins.length)return;const s=PIN_S;n.pins.forEach(pn=>{const P=pinXY(pn,w,h);
   S('rect',{x:P.x-s/2,y:P.y-s/2,width:s,height:s,class:'d-shape pinsq','data-hit':'pin','data-id':n.id,'data-pin':pn.id},g);
   const side=pn.side||'r';const L=[];if(pn.name)L.push(pn.name);if(pn.state)L.push('['+pn.state+']');if(!L.length)return;
@@ -4069,6 +4069,16 @@ drawPins=function(g,n,w,h){if(!Array.isArray(n.pins)||!n.pins.length)return;cons
   window.addEventListener('pointermove',e=>{if(!pd)return;const p=wpt(e);const dx=p.x-pd.sx,dy=p.y-pd.sy;if(!pd.moved){if(Math.hypot(dx,dy)<3)return;commit();pd.moved=true;}
     pd.pn.lx=Math.round(pd.ox+dx);pd.pn.ly=Math.round(pd.oy+dy);render();},true);
   window.addEventListener('pointerup',()=>{if(pd&&pd.moved)saveNow&&saveNow();pd=null;},true);}
+
+/* Kanten, die ohne Pin-Bezug auf einem Pin enden, an den Pin haengen */
+(function(){let busy=false;const _r=render;
+function near(nid,pt){const n=nodeOf(nid),A=G[nid];if(!n||!A||!Array.isArray(n.pins)||!n.pins.length||!pt)return null;let best=null,bd=PIN_S*0.75+2;
+  n.pins.forEach(pn=>{const P=pinXY(pn,A.w,A.h),d=Math.hypot(A.x+P.x-pt.x,A.y+P.y-pt.y);if(d<=bd){bd=d;best=pn.id;}});return best;}
+render=function(){_r.apply(this,arguments);if(busy||!curDoc)return;const s=E();if(!s||!s.data||!Array.isArray(s.data.edges))return;let ch=false;
+  s.data.edges.forEach(e=>{const P=POLY[e.id];if(!P||P.length<2||e.toLine||e.toEdge)return;
+    if(!e.fromPin){const id=near(e.from,P[0]);if(id){e.fromPin=id;ch=true;}}
+    if(!e.toPin){const id=near(e.to,P[P.length-1]);if(id){e.toPin=id;ch=true;}}});
+  if(ch){busy=true;try{_r.apply(this,arguments);}finally{busy=false;}}};})();
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
 const THEME_IC={dark:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
 const curTheme=()=>root.dataset.theme==='dark'||root.dataset.theme==='light'?root.dataset.theme:(mq.matches?'dark':'light');
