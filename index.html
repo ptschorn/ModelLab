@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--
-  ModelLab 1.5.32 – Editor für UML-Diagramme, Datenbankmodelle und Algorithmen
+  ModelLab 1.5.35 – Editor für UML-Diagramme, Datenbankmodelle und Algorithmen
   (vereint UMLab, DBLab und AlgoLab)
   © 2026 Patrick Tschorn
   Weitergabe und Veränderung nur mit Genehmigung.
@@ -23,20 +23,21 @@ var DGS_MODULES={
   uml:  true,   // UML: Klassen-, Zustands-, Sequenz-, Aktivitäts-, Anwendungsfalldiagramm
   db:   true,   // Datenbank: ER-Diagramm, relationales Datenmodell
   algo: true,   // Algorithmen: Struktogramm, Programmablaufplan
+  univ: true,   // Universal (FormLab): freies Diagramm mit vielen Formen
   aufgaben: true  // Aufgaben-Fenster (Knopf „Aufgabe“, Aufgaben-Dateien öffnen/speichern)
 };
 /* ---------------------------------------------------------------------
    AUSWAHL PER LINK (ab 1.3.21)
    Am Link angehängt, z. B.  index.html?tool=umlab
-     ?tool=umlab | dblab | algolab | modellab
-     ?bereiche=uml,db          (uml, db, algo – mit Komma getrennt)
+     ?tool=umlab | dblab | algolab | formlab | modellab
+     ?bereiche=uml,db          (uml, db, algo, univ – mit Komma getrennt)
      ?aufgaben=aus             (aus/0/nein bzw. an/1/ja)
    Kombinierbar: ?tool=dblab&aufgaben=aus . Geht auch hinter # statt ?.
    Der Link kann nur EINSCHRÄNKEN: Was oben auf false steht, bleibt aus.
    --------------------------------------------------------------------- */
 (function(){try{
   var q=new URLSearchParams((location.search||'').slice(1)+'&'+(location.hash||'').slice(1));
-  var M=DGS_MODULES,K=['uml','db','algo'],T={umlab:['uml'],uml:['uml'],dblab:['db'],db:['db'],algolab:['algo'],algo:['algo'],modellab:K,alle:K};
+  var M=DGS_MODULES,K=['uml','db','algo','univ'],T={umlab:['uml'],uml:['uml'],dblab:['db'],db:['db'],algolab:['algo'],algo:['algo'],formlab:['univ'],univ:['univ'],universal:['univ'],frei:['univ'],modellab:K,alle:K};
   var g=function(n){var v=q.get(n);return v==null?null:String(v).trim().toLowerCase();};
   var tool=g('tool')||g('app'),ber=g('bereiche')||g('module')||g('m'),auf=g('aufgaben')||g('aufgabe');
   var want=null;
@@ -779,11 +780,21 @@ html.propc:not(.propx) .props .cvlnote{display:none}
 .tm-helpx[hidden]{display:none}
 /* ab 1.5.31: Pin-Beschriftung verschiebbar */
 #cv .pinlbl{cursor:move}
+/* ab 1.5.35: Textfeld mit Teilformatierung */
+.rtf{position:relative}.rtbar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:2px 0 4px;position:relative}
+.rtbar>button{min-width:28px;height:28px;padding:0 6px;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);font:500 13px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.rtbar>button:hover{background:var(--soft);border-color:var(--line)}.rtsep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.rtcolb{flex-direction:column;gap:0!important;line-height:1}.rtcl{display:block;width:14px;height:3px;border-radius:2px;background:linear-gradient(90deg,#BF3A2B,#2563C9,#2E8A45)}
+.rtpop{position:absolute;top:32px;left:0;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:200px}
+.rtpop[hidden]{display:none}.rtpop button{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:5px;padding:5px 8px;font:13px 'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.rtpop button:hover{background:var(--soft)}.rtpop button>span{width:12px;height:12px;border-radius:3px;display:inline-block}
+.rted{min-height:64px;max-height:260px;overflow:auto;padding:7px 9px;border:1px solid color-mix(in srgb,var(--line) 70%,var(--muted));border-radius:7px;background:var(--panel);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.35;outline:none;white-space:pre-wrap;word-break:break-word}
+.rted:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .modal.welcome{background:rgba(8,12,10,.28);-webkit-backdrop-filter:blur(7px) saturate(.9);backdrop-filter:blur(7px) saturate(.9)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.modal.welcome{background:rgba(8,12,10,.6)}}
 </style>
 
-<script>(function(){var M=window.DGS_MODULES||{},on=["uml","db","algo"].filter(function(k){return M[k]!==false;}),px=on.length===1?{uml:"umld-",db:"dbl-",algo:"alg-"}[on[0]]:"dgs-",t=null;try{t=localStorage.getItem(px+"theme");}catch(e){}if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);if(on.length)document.documentElement.setAttribute("data-cat",on[0]);})();</script>
+<script>(function(){var M=window.DGS_MODULES||{},on=["uml","db","algo","univ"].filter(function(k){return M[k]!==false;}),px=on.length===1?{uml:"umld-",db:"dbl-",algo:"alg-",univ:"fml-"}[on[0]]:"dgs-",t=null;try{t=localStorage.getItem(px+"theme");}catch(e){}if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);if(on.length)document.documentElement.setAttribute("data-cat",on[0]);})();</script>
 </head>
 <body>
 <div class="app">
@@ -849,8 +860,8 @@ html.propc:not(.propx) .props .cvlnote{display:none}
 (()=>{
 'use strict';
 /* Welche Diagrammbereiche aktiv sind, steht ganz oben in der Datei (DGS_MODULES). */
-const MODULES=Object.assign({uml:true,db:true,algo:true,aufgaben:true},(typeof window!=='undefined'&&window.DGS_MODULES)||{});
-const APP_NAME='ModelLab',APP_VER='1.5.32';
+const MODULES=Object.assign({uml:true,db:true,algo:true,univ:true,aufgaben:true},(typeof window!=='undefined'&&window.DGS_MODULES)||{});
+const APP_NAME='ModelLab',APP_VER='1.5.35';
 const APP_LOGO='<rect width="64" height="64" rx="14" fill="#058B8C"/><path d="M26 9h12M28.5 9v13.5L16 45.5A4 4 0 0 0 19.5 51.5h25a4 4 0 0 0 3.5-6L35.5 22.5V9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M21.5 38h21" stroke="#fff" stroke-width="1.8" opacity=".5"/><rect x="21" y="41" width="8.5" height="6.5" rx="1.5" fill="#fff"/><path d="M29.5 44.2h3.5" stroke="#fff" stroke-width="1.8"/><path d="M38.5 40.2l4 4-4 4-4-4z" fill="#fff"/>';
 const CATS={
   uml:{key:'uml',name:'UML',title:'UML-Diagramme',brand:'UMLab',pfx:'umld-',fmt:'umlab',fmts:['umlab','uml-designer','uml-werkstatt'],
@@ -864,7 +875,11 @@ const CATS={
   algo:{key:'algo',name:'Algorithmen',title:'Algorithmen',brand:'AlgoLab',pfx:'alg-',fmt:'algolab',fmts:['algolab'],
     l:['#C2611E','#FFFFFF','#2F64B5','#0A7F80'],d:['#EC9659','#2B1306','#7FA3EC','#3DBDBE'],
     logo:'<rect width="64" height="64" rx="14" fill="#c2611e"/><path d="M12 12h40v11H23v29H12z" fill="#fff"/><rect x="26" y="27" width="26" height="9" rx="1.5" fill="#fff" opacity=".75"/><rect x="26" y="40" width="26" height="12" rx="1.5" fill="#fff" opacity=".5"/>',
-    about:'Struktogramme (Nassi-Shneiderman, DIN 66261) und Programmablaufpläne (DIN 66001)'}
+    about:'Struktogramme (Nassi-Shneiderman, DIN 66261) und Programmablaufpläne (DIN 66001)'},
+  univ:{key:'univ',name:'Universal',title:'Freie Diagramme',brand:'FormLab',pfx:'fml-',fmt:'formlab',fmts:['formlab'],
+    l:['#7A4FB5','#FFFFFF','#CF7418','#B85E22'],d:['#B99BEA','#1E1230','#F0A04B','#E8955A'],
+    logo:'<rect width="64" height="64" rx="14" fill="#7A4FB5"/><rect x="10" y="11" width="20" height="17" rx="2.5" fill="#fff"/><circle cx="44" cy="19.5" r="9.5" fill="#fff" opacity=".8"/><path d="M20 35 L31 53 H9 Z" fill="#fff" opacity=".65"/><path d="M44 34 L54 44 L44 54 L34 44 Z" fill="#fff"/><path d="M30 19.5h4.5M20 28v7M38 44h-8" stroke="#fff" stroke-width="2.2" opacity=".6"/>',
+    about:'freie Diagramme mit vielen Formen (Grundformen, Symbole, Rahmen) und Verbindungen'}
 };
 const CAT_ON=Object.keys(CATS).filter(k=>MODULES[k]);if(!CAT_ON.length)CAT_ON.push(...Object.keys(CATS));
 const SOLO=CAT_ON.length===1?CATS[CAT_ON[0]]:null;
@@ -880,7 +895,7 @@ const NS='http://www.w3.org/2000/svg';
 const FS="'IBM Plex Sans','Segoe UI',Arial,sans-serif", FM="'IBM Plex Mono',Consolas,'Courier New',monospace";
 const $=s=>document.querySelector(s);
 const mctx=document.createElement('canvas').getContext('2d');
-const SET=(()=>{const d={minimap:true,palc:false,propc:false,dstyle:'modern',layout:'full',grid:true,snap:10,font:'normal',hints:false,pngScale:2,pngBg:'white'};try{const o=JSON.parse((localStorage.getItem(PFX+'set')||(SOLO?null:['umld-','dbl-','alg-'].map(x=>localStorage.getItem(x+'set')).find(Boolean)))||'{}');const r=Object.assign(d,o&&typeof o==='object'?o:{});if(!r.h2){r.hints=false;r.h2=1;}if(!r.f2){if(r.font==='large')r.font='medium';r.f2=1;}if(!r.s2){r.dstyle='modern';r.s2=1;}if(r.dstyle==='sketch')r.dstyle='classic';return r;}catch(_){return d;}})();
+const SET=(()=>{const d={minimap:true,palc:false,propc:false,dstyle:'modern',layout:'full',grid:true,snap:10,font:'normal',hints:false,pngScale:2,pngBg:'white'};try{const o=JSON.parse((localStorage.getItem(PFX+'set')||(SOLO?null:['umld-','dbl-','alg-','fml-'].map(x=>localStorage.getItem(x+'set')).find(Boolean)))||'{}');const r=Object.assign(d,o&&typeof o==='object'?o:{});if(!r.h2){r.hints=false;r.h2=1;}if(!r.f2){if(r.font==='large')r.font='medium';r.f2=1;}if(!r.s2){r.dstyle='modern';r.s2=1;}if(r.dstyle==='sketch')r.dstyle='classic';return r;}catch(_){return d;}})();
 document.documentElement.classList.remove('full');document.documentElement.classList.toggle('palc',!!SET.palc);document.documentElement.classList.toggle('propc',!!SET.propc);
 function applyCbg(){const r=document.documentElement;['white','gray','blue','warm'].forEach(k=>r.classList.toggle('cbg-'+k,SET.cbg===k));}
 applyCbg();
@@ -903,6 +918,7 @@ const DCSS=`.d-num{fill:var(--nodefill);font-weight:700;font-size:12.5px;font-fa
 .d-line{fill:none;stroke:var(--ink);stroke-width:1.3}
 .d-ink{fill:var(--ink);stroke:var(--ink);stroke-width:1}
 .d-dash{stroke-dasharray:6 4}
+.d-dot{stroke-dasharray:1.5 4;stroke-linecap:round}
 .d-dash2{stroke-dasharray:5 4;stroke-width:1.1}
 .d-note{fill:var(--notefill)}
 .d-head{fill:none;stroke:none}
@@ -940,7 +956,11 @@ const DCSS=`.d-num{fill:var(--nodefill);font-weight:700;font-size:12.5px;font-fa
 .hl-y .d-ftxt{fill:#B48A00}.hl-g .d-ftxt{fill:#2E8A45}.hl-b .d-ftxt{fill:#2563C9}.hl-r .d-ftxt{fill:#BF3A2B}.hl-v .d-ftxt{fill:#7A4CC4}.hl-k .d-ftxt{fill:#66716C}
 .d-line.hl-t{stroke:#31A6A1;stroke-width:1.8}.hl-t .d-line{stroke:#31A6A1}.hl-t .d-ink{fill:#31A6A1;stroke:#31A6A1}.hl-t .d-x,.d-x.hl-t{stroke:#31A6A1}
 .d-shape.hl-t,.hl-t .d-shape,.hl-t .d-cont{fill:color-mix(in srgb,#31A6A1 22%,var(--nodefill));stroke:#31A6A1;stroke-width:2}
-.hl-t .d-ftxt{fill:#31A6A1}.hl-t .d-head{fill:color-mix(in srgb,#31A6A1 40%,var(--nodefill))}`;
+.hl-t .d-ftxt{fill:#31A6A1}.hl-t .d-head{fill:color-mix(in srgb,#31A6A1 40%,var(--nodefill))}
+.u-solid{fill:#5B6660;stroke:#3E4743;stroke-width:1.2}.u-hole{fill:var(--nodefill);stroke:none}.u-shackle{stroke:#3E4743;stroke-width:4;fill:none}
+.u-paper{fill:#FBF0C2;stroke:#B8941F;stroke-width:1.4}.u-pline{stroke:#C9A227;stroke-width:1.6;fill:none;stroke-linecap:round}.u-seal{fill:#E3A814;stroke:#9A7400;stroke-width:1.2}.u-ribbon{fill:#C0392B;stroke:#8E2A1F;stroke-width:.8}
+.hl-y .u-solid{fill:#F5C518;stroke:#B48A00}.hl-y .u-shackle{stroke:#B48A00}.hl-y .u-paper{fill:color-mix(in srgb,#F5C518 26%,var(--nodefill));stroke:#B48A00}.hl-g .u-solid{fill:#3FAF5A;stroke:#2E8A45}.hl-g .u-shackle{stroke:#2E8A45}.hl-g .u-paper{fill:color-mix(in srgb,#3FAF5A 26%,var(--nodefill));stroke:#2E8A45}.hl-b .u-solid{fill:#3B82F6;stroke:#2563C9}.hl-b .u-shackle{stroke:#2563C9}.hl-b .u-paper{fill:color-mix(in srgb,#3B82F6 26%,var(--nodefill));stroke:#2563C9}.hl-r .u-solid{fill:#E05545;stroke:#BF3A2B}.hl-r .u-shackle{stroke:#BF3A2B}.hl-r .u-paper{fill:color-mix(in srgb,#E05545 26%,var(--nodefill));stroke:#BF3A2B}.hl-v .u-solid{fill:#9B6BE0;stroke:#7A4CC4}.hl-v .u-shackle{stroke:#7A4CC4}.hl-v .u-paper{fill:color-mix(in srgb,#9B6BE0 26%,var(--nodefill));stroke:#7A4CC4}.hl-k .u-solid{fill:#8A948F;stroke:#66716C}.hl-k .u-shackle{stroke:#66716C}.hl-k .u-paper{fill:color-mix(in srgb,#8A948F 26%,var(--nodefill));stroke:#66716C}.hl-t .u-solid{fill:#31A6A1;stroke:#23807C}.hl-t .u-shackle{stroke:#23807C}.hl-t .u-paper{fill:color-mix(in srgb,#31A6A1 26%,var(--nodefill));stroke:#23807C}
+.rc-y{fill:#B48A00}.rc-g{fill:#2E8A45}.rc-b{fill:#2563C9}.rc-r{fill:#BF3A2B}.rc-v{fill:#7A4CC4}.rc-k{fill:#66716C}.rc-t{fill:#31A6A1}`;
 const EXPORT_VARS='--ink:#1B2420;--muted:#5A665E;--nodefill:#FFFFFF;--notefill:#FFF4D2;--contfill:#F5F7F2;--canvas:#FFFFFF;';
 function exportCSS(css){const V={};(EXPORT_VARS+'--accent:'+((CATS[(C()||{}).cat]||CATS.uml).l[0])+';').split(';').forEach(x=>{const m=x.match(/^(--[\w-]+):(.+)$/);if(m)V[m[1]]=m[2].trim();});
   css=css.replace(/var\((--[\w-]+)\)/g,(m,k)=>V[k]||'#000');
@@ -1221,13 +1241,12 @@ function parrNorm(n){
   if(Array.isArray(n.pts)){n.pts=n.pts.filter(q=>Array.isArray(q)&&q.length===2).map(q=>[+q[0]||0,+q[1]||0]);if(!n.pts.length)delete n.pts;}else delete n.pts;
   const Q=n.pts||[];const mx=Math.min(n.ax,n.bx,...Q.map(q=>q[0])),my=Math.min(n.ay,n.by,...Q.map(q=>q[1]));
   if(mx||my){n.x=+n.x+mx;n.y=+n.y+my;n.ax-=mx;n.bx-=mx;n.ay-=my;n.by-=my;Q.forEach(q=>{q[0]-=mx;q[1]-=my;});}}
-function freeArrow(g,n){parrNorm(n);const V=[[n.ax,n.ay],...(n.pts||[]),[n.bx,n.by]].map(q=>({x:q[0],y:q[1]}));const b=V[V.length-1],a=V[V.length-2];
-  const L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
-  const hl=Math.min(14,L*0.6),hw=5.2,f=v=>v.toFixed(1),nx=-uy,ny=ux,P=k=>({x:b.x-ux*hl*k,y:b.y-uy*hl*k});
-  const B=P(1),Lp={x:B.x+nx*hw,y:B.y+ny*hw},Rp={x:B.x-nx*hw,y:B.y-ny*hw},Cq=P(0.42),E=P(0.66);
-  const d='M'+V.map(q=>f(q.x)+','+f(q.y)).join(' L');S('path',{d,class:'hit'},g);
-  S('path',{d:'M'+V.slice(0,-1).map(q=>f(q.x)+','+f(q.y)).join(' L')+` L${f(E.x)},${f(E.y)}`,class:'d-line d-parr','stroke-linejoin':'round'},g);
-  S('path',{d:`M${f(b.x)},${f(b.y)} L${f(Lp.x)},${f(Lp.y)} Q${f(Cq.x)},${f(Cq.y)} ${f(Rp.x)},${f(Rp.y)} Z`,class:'d-ink d-parr'},g);
+function freeArrow(g,n){parrNorm(n);const V=[[n.ax,n.ay],...(n.pts||[]),[n.bx,n.by]].map(q=>({x:q[0],y:q[1]}));const f=v=>v.toFixed(1),hd=n.head||'end';
+  const head=(b,a)=>{const L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,hl=Math.min(14,L*0.6),hw=5.2,nx=-uy,ny=ux,P=k=>({x:b.x-ux*hl*k,y:b.y-uy*hl*k});
+    const B=P(1),Lp={x:B.x+nx*hw,y:B.y+ny*hw},Rp={x:B.x-nx*hw,y:B.y-ny*hw},Cq=P(0.42);S('path',{d:`M${f(b.x)},${f(b.y)} L${f(Lp.x)},${f(Lp.y)} Q${f(Cq.x)},${f(Cq.y)} ${f(Rp.x)},${f(Rp.y)} Z`,class:'d-ink d-parr'},g);return P(0.66);};
+  S('path',{d:'M'+V.map(q=>f(q.x)+','+f(q.y)).join(' L'),class:'hit'},g);const W=V.slice();
+  if(hd!=='none')W[W.length-1]=head(V[V.length-1],V[V.length-2]);if(hd==='both')W[0]=head(V[0],V[1]);
+  S('path',{d:'M'+W.map(q=>f(q.x)+','+f(q.y)).join(' L'),class:'d-line d-parr'+(n.ls==='dash'?' d-dash':n.ls==='dot'?' d-dot':''),'stroke-linejoin':'round',fill:'none'},g);
   const xs=V.map(q=>q.x),ys=V.map(q=>q.y);return{w:Math.max(1,Math.max(...xs)-Math.min(...xs)),h:Math.max(1,Math.max(...ys)-Math.min(...ys)),nohit:true};}
 /* Anfasser für Zeigepfeil: Anfang, Spitze und Knickstellen */
 function parrHandles(n,Ls){[['1',n.ax,n.ay],['2',n.bx,n.by]].forEach(([k,x,y])=>S('circle',{cx:n.x+x,cy:n.y+y,r:5.5,class:'ephandle','data-hit':'parr','data-id':n.id,'data-end':k},Ls));
@@ -1802,9 +1821,156 @@ PAP.samples=[
     o1=N('out',500,430,{name:'A: summe',uw:200,cx:600}),en=N('endterm',540,530,{name:'Ende',uw:120,cx:600});
    const F=(a,b,p)=>R('flow',a,b,p||{});
    return{title:'Summe von 1 bis n',font:'sans',nodes:[st,i1,p1,d,p2,o1,en],edges:[F(st,i1),F(i1,p1),F(p1,d),F(d,p2,{name:'ja',s1:'b'}),F(p2,d,{s1:'l',s2:'l'}),F(d,o1,{name:'nein',s1:'r',s2:'t'}),F(o1,en)]};}}];
-[CLASS,STATE,SEQ,ACT,UC].forEach(c=>c.cat='uml');[ER,REL].forEach(c=>c.cat='db');[STR,PAP].forEach(c=>c.cat='algo');
+/* ---------- Universal: freies Diagramm mit vielen Formen (ab 1.5.33) ---------- */
+Object.assign(IC,{
+ u_circle:'<circle cx="12" cy="12" r="7.5"/>',
+ u_pill:'<rect x="3" y="8" width="18" height="8" rx="4"/>',
+ u_hex:'<path d="M7.5 5h9l4.5 7-4.5 7h-9L3 12z"/>',
+ u_oct:'<path d="M9 3.5h6l5.5 5.5v6L15 20.5H9L3.5 15V9z"/>',
+ u_para:'<path d="M7.5 6.5H21l-4.5 11H3z"/>',
+ u_trap:'<path d="M7.5 6.5h9L21 17.5H3z"/>',
+ u_star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.8l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z"/>',
+ u_barrow:'<path d="M3 9h10V5.5l8 6.5-8 6.5V15H3z"/>',
+ u_cyl:'<ellipse cx="12" cy="6.5" rx="7" ry="2.6"/><path d="M5 6.5v11c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-11"/>',
+ u_doc:'<path d="M4.5 4h15v13c-2.5-1.6-5 1.8-7.5 1.8S7 17.4 4.5 18.6z"/>',
+ u_cloud:'<path d="M7.5 18.5a4 4 0 0 1-.6-7.9 5.5 5.5 0 0 1 10.6-1.2 4.6 4.6 0 0 1 .3 9.1z"/>',
+ u_cube:'<path d="M4 8l4-4h12v12l-4 4H4z"/><path d="M4 8h12v12M16 8l4-4"/>',
+ u_callout:'<path d="M4 4.5h16v10.5H11l-4.5 4.5V15H4z"/>',
+ u_person:'<circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.1v7M6.5 10.5h11M12 15.1l-4 5.4M12 15.1l4 5.4"/>',
+ u_key:'<circle cx="12" cy="6.5" r="3.8"/><path d="M12 10.3V21M12 17.5h3M12 14.5h2.2"/>',
+ u_cert:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 8h6M8 11h8"/><circle cx="12" cy="15.5" r="2.6"/><path d="M10.6 17.8l-1 3.2M13.4 17.8l1 3.2"/>',
+ u_lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+ u_monitor:'<rect x="3" y="4" width="18" height="12.5" rx="1.5"/><path d="M10 16.5l-1 3.5h6l-1-3.5M7.5 20.5h9"/>',
+ u_frame:'<rect x="3.5" y="4.5" width="17" height="15" rx="1.5" stroke-dasharray="3 2"/><path d="M3.5 9h7.5l2-2V4.5"/>',
+ u_folder:'<path d="M3.5 7V18.5h17V8.5h-9l-2-2.5h-6z"/>',
+ u_line:'<path d="M4 19L20 5"/>',
+ u_arrow:'<path d="M4 19L18 6"/><path d="M20 4l-2.6 7.2-4.6-4.6z" fill="currentColor"/>',
+ u_arrow2:'<path d="M6 17L18 7"/><path d="M20 5l-2.6 7.2-4.6-4.6z" fill="currentColor"/><path d="M4 19l2.6-7.2 4.6 4.6z" fill="currentColor"/>',
+ u_dash:'<path d="M4 19L17 7" stroke-dasharray="3 2.5"/><path d="M19.5 4.5L18.3 11 13 5.7z"/>',
+ u_ortho:'<path d="M4 18h8V6h6"/><path d="M21 6l-4 -3v6z" fill="currentColor"/>',
+ univ:'<rect x="3" y="3.5" width="8" height="7" rx="1.2"/><circle cx="17" cy="7" r="3.8"/><path d="M7 14l4.2 6.5H2.8z"/><path d="M17 13.5l3.8 3.5-3.8 3.5-3.8-3.5z"/>'});
+
+/* Zeichnet eine Form in den Kasten n.w × n.h; Text zentriert (Ausrichtung/Formatierung über die Mini-Leiste) */
+const U_FS=13;
+function univShape(g,n,kind){let w=Math.max(8,+n.w||100),h=Math.max(8,+n.h||60);const f=v=>(+v).toFixed(1);let shape='rect';
+  let tb={x:6,y:4,w:w-12,h:h-8},valign='m';
+  const P=(d,cls)=>S('path',{d,class:cls||'d-shape'},g);
+  switch(kind){
+   case 'round':S('rect',{x:0,y:0,width:w,height:h,rx:Math.min(16,w/2,h/2),class:'d-shape'},g);break;
+   case 'pill':S('rect',{x:0,y:0,width:w,height:h,rx:Math.min(w,h)/2,class:'d-shape'},g);tb={x:h/3,y:4,w:w-h*2/3,h:h-8};break;
+   case 'ellipse':S('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,class:'d-shape'},g);shape='ellipse';tb={x:w*.15,y:h*.15,w:w*.7,h:h*.7};break;
+   case 'circle':{const d=Math.max(w,h);n.w=n.h=w=h=d;S('circle',{cx:d/2,cy:d/2,r:d/2,class:'d-shape'},g);shape='ellipse';tb={x:d*.15,y:d*.15,w:d*.7,h:d*.7};break;}
+   case 'diamond':P(`M${f(w/2)},0 L${f(w)},${f(h/2)} L${f(w/2)},${f(h)} L0,${f(h/2)} Z`);shape='diamond';tb={x:w/4,y:h/4,w:w/2,h:h/2};break;
+   case 'triangle':P(`M${f(w/2)},0 L${f(w)},${f(h)} L0,${f(h)} Z`);tb={x:w/4,y:h*.45,w:w/2,h:h*.5};break;
+   case 'hexagon':{const d=Math.min(w*.25,h*.5);P(`M${f(d)},0 H${f(w-d)} L${f(w)},${f(h/2)} L${f(w-d)},${f(h)} H${f(d)} L0,${f(h/2)} Z`);tb={x:d*.6,y:4,w:w-d*1.2,h:h-8};break;}
+   case 'octagon':{const d=Math.min(w,h)*.29;P(`M${f(d)},0 H${f(w-d)} L${f(w)},${f(d)} V${f(h-d)} L${f(w-d)},${f(h)} H${f(d)} L0,${f(h-d)} V${f(d)} Z`);tb={x:d*.5,y:d*.4,w:w-d,h:h-d*.8};break;}
+   case 'para':{const d=Math.min(w*.25,h*.6);P(`M${f(d)},0 H${f(w)} L${f(w-d)},${f(h)} H0 Z`);tb={x:d*.6,y:4,w:w-d*1.2,h:h-8};break;}
+   case 'trap':{const d=Math.min(w*.22,h*.6);P(`M${f(d)},0 H${f(w-d)} L${f(w)},${f(h)} H0 Z`);tb={x:d*.6,y:4,w:w-d*1.2,h:h-8};break;}
+   case 'star':{const cx=w/2,cy=h/2+h*.04,R=1,pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?0.4:1;pts.push([cx+Math.cos(a)*r*w/2*R*1.0,cy+Math.sin(a)*r*h/2*1.05]);}
+     P('M'+pts.map(q=>f(q[0])+','+f(q[1])).join(' L')+' Z');tb={x:w*.3,y:h*.38,w:w*.4,h:h*.32};break;}
+   case 'barrow':{const hw=Math.min(w*.4,h*.8),y1=h*.25,y2=h*.75;P(`M0,${f(y1)} H${f(w-hw)} V0 L${f(w)},${f(h/2)} L${f(w-hw)},${f(h)} V${f(y2)} H0 Z`);tb={x:4,y:y1,w:w-hw*.6-4,h:y2-y1};break;}
+   case 'cyl':{const ry=Math.min(h*.16,14);P(`M0,${f(ry)} V${f(h-ry)} A${f(w/2)},${f(ry)} 0 0 0 ${f(w)},${f(h-ry)} V${f(ry)} A${f(w/2)},${f(ry)} 0 0 0 0,${f(ry)} Z`);
+     S('path',{d:`M0,${f(ry)} A${f(w/2)},${f(ry)} 0 0 0 ${f(w)},${f(ry)}`,class:'d-line',fill:'none'},g);tb={x:6,y:ry*2+2,w:w-12,h:h-ry*3-4};break;}
+   case 'doc':{const a=Math.min(h*.14,12);P(`M0,0 H${f(w)} V${f(h-a)} C${f(w*.75)},${f(h-a*2.6)} ${f(w*.25)},${f(h+a*.6)} 0,${f(h-a*.6)} Z`);tb={x:6,y:4,w:w-12,h:h-a*1.6-6};break;}
+   case 'cloud':{const X=v=>f(v*w/100),Y=v=>f(v*h/60);
+     P(`M${X(22)},${Y(54)} C${X(6)},${Y(54)} ${X(2)},${Y(38)} ${X(12)},${Y(32)} C${X(6)},${Y(18)} ${X(20)},${Y(8)} ${X(32)},${Y(14)} C${X(38)},${Y(2)} ${X(60)},${Y(0)} ${X(66)},${Y(12)} C${X(78)},${Y(4)} ${X(96)},${Y(14)} ${X(90)},${Y(28)} C${X(102)},${Y(36)} ${X(94)},${Y(56)} ${X(78)},${Y(54)} Z`);
+     tb={x:w*.18,y:h*.28,w:w*.64,h:h*.5};shape='ellipse';break;}
+   case 'cube':{const d=Math.min(w,h)*.2;P(`M0,${f(d)} L${f(d)},0 H${f(w)} V${f(h-d)} L${f(w-d)},${f(h)} H0 Z`);S('path',{d:`M0,${f(d)} H${f(w-d)} V${f(h)} M${f(w-d)},${f(d)} L${f(w)},0`,class:'d-line',fill:'none'},g);tb={x:4,y:d+4,w:w-d-8,h:h-d-8};break;}
+   case 'callout':{const t=Math.min(h*.28,22),bh=h-t;P(`M0,0 H${f(w)} V${f(bh)} H${f(w*.38)} L${f(w*.2)},${f(h)} L${f(w*.24)},${f(bh)} H0 Z`);tb={x:6,y:4,w:w-12,h:bh-8};break;}
+   case 'folder':{const tH=Math.min(h*.18,12);P(`M0,${f(tH)} V${f(h)} H${f(w)} V${f(tH)} H${f(w*.45)} L${f(w*.38)},0 H0 Z`);tb={x:6,y:tH+4,w:w-12,h:h-tH-8};break;}
+   case 'person':{const s=Math.min(w/50,(h-18)/72),cx=w/2,hr=8*s,y0=hr+1,L=v=>f(v);
+     S('circle',{cx:L(cx),cy:L(y0),r:L(hr),class:'d-shape'},g);
+     S('path',{d:`M${L(cx)},${L(y0+hr)} V${L(y0+hr+28*s)} M${L(cx-18*s)},${L(y0+hr+11*s)} H${L(cx+18*s)} M${L(cx)},${L(y0+hr+28*s)} L${L(cx-15*s)},${L(y0+hr+50*s)} M${L(cx)},${L(y0+hr+28*s)} L${L(cx+15*s)},${L(y0+hr+50*s)}`,class:'d-line',fill:'none'},g);
+     tb={x:-30,y:y0+hr+50*s+3,w:w+60,h:18};valign='t';break;}
+   case 'frame':{S('rect',{x:0,y:0,width:w,height:h,rx:n.fst==='solid'?12:6,class:'d-cont'+(n.fst==='solid'?'':' d-dash')},g);const F=noteFmt(n,U_FS);const t=String(n.name||'').split('\n')[0];
+     if(t){if(!n.ttl){const tW=Math.ceil(tw(t,F.fs)*F.bw)+20,tH=Math.ceil(F.lh)+8;S('path',{d:`M0,${tH} H${tW} L${tW+8},${tH-8} V0`,class:'d-line',fill:'none'},g);const e=T(g,10,4+F.asc,t,'d-txt d-n','start');e.setAttribute('style',F.st);}
+       else{const c=n.ttl==='c';const e=T(g,c?w/2:12,8+F.asc,t,'d-txt d-n',c?'middle':'start');e.setAttribute('style',F.st);}}
+     return{w,h};}
+   case 'key':{const s=Math.min(w/26,h/56),cx=w/2,r=11*s,cy=r+1,sw=7*s,L=v=>f(v),y1=cy+r-2*s,y2=h-1;
+     P(`M${L(cx-sw/2)},${L(y1)} V${L(y2)} H${L(cx+sw/2)} V${L(y2-6*s)} H${L(cx+sw/2+7*s)} V${L(y2-11*s)} H${L(cx+sw/2)} V${L(y2-15*s)} H${L(cx+sw/2+5*s)} V${L(y2-20*s)} H${L(cx+sw/2)} V${L(y1)} Z`,'u-solid');
+     S('circle',{cx:L(cx),cy:L(cy),r:L(r),class:'u-solid'},g);S('circle',{cx:L(cx),cy:L(cy-1.5*s),r:L(4*s),class:'u-hole'},g);
+     tb=n.lp==='r'?{x:w+6,y:h/2-12,w:150,h:24,al:'l'}:n.lp==='l'?{x:-156,y:h/2-12,w:150,h:24,al:'r'}:{x:-50,y:h+4,w:w+100,h:18};valign=n.lp?'m':'t';break;}
+   case 'cert':{const s=Math.min(w/50,h/66),W=50*s,H=66*s,ox=(w-W)/2,X=v=>f(ox+v*s),Y=v=>f(v*s),k=12;
+     S('path',{d:`M${X(1)},${Y(1)} H${X(49-k)} L${X(49)},${Y(1+k)} V${Y(65)} H${X(1)} Z`,class:'u-paper'},g);S('path',{d:`M${X(49-k)},${Y(1)} V${Y(1+k)} H${X(49)}`,class:'u-paper',fill:'none'},g);
+     S('path',{d:`M${X(9)},${Y(15)} H${X(30)} M${X(9)},${Y(23)} H${X(40)} M${X(9)},${Y(31)} H${X(40)}`,class:'u-pline'},g);
+     S('path',{d:`M${X(19)},${Y(48)} L${X(15)},${Y(62)} L${X(20)},${Y(59)} L${X(23)},${Y(63)} L${X(25)},${Y(50)} Z M${X(31)},${Y(48)} L${X(35)},${Y(62)} L${X(30)},${Y(59)} L${X(27)},${Y(63)} L${X(25)},${Y(50)} Z`,class:'u-ribbon'},g);
+     S('circle',{cx:X(25),cy:Y(44),r:f(8*s),class:'u-seal'},g);
+     tb=n.lp==='r'?{x:w+6,y:h/2-12,w:150,h:24,al:'l'}:n.lp==='l'?{x:-156,y:h/2-12,w:150,h:24,al:'r'}:{x:-50,y:h+4,w:w+100,h:18};valign=n.lp?'m':'t';break;}
+   case 'lock':{const bw=w,bh=h*.58,by=h-bh,sr=Math.min(w*.32,h*.3);S('path',{d:`M${f(w/2-sr)},${f(by)} V${f(by-sr*.6)} A${f(sr)},${f(sr)} 0 0 1 ${f(w/2+sr)},${f(by-sr*.6)} V${f(by)}`,class:'u-shackle',fill:'none'},g);
+     S('rect',{x:0,y:f(by),width:f(bw),height:f(bh),rx:f(Math.min(6,bw*.12)),class:'u-solid'},g);S('circle',{cx:f(w/2),cy:f(by+bh*.42),r:f(Math.min(w,bh)*.1),class:'u-hole'},g);
+     tb={x:-50,y:h+4,w:w+100,h:18};valign='t';break;}
+   case 'monitor':{const sh=h*.74;S('rect',{x:0,y:0,width:w,height:f(sh),rx:4,class:'d-shape'},g);S('path',{d:`M${f(w/2-w*.08)},${f(sh)} L${f(w/2-w*.12)},${f(h-3)} H${f(w/2+w*.12)} L${f(w/2+w*.08)},${f(sh)} M${f(w*.3)},${f(h-1)} H${f(w*.7)}`,class:'d-line',fill:'none'},g);
+     tb={x:6,y:4,w:w-12,h:sh-8};break;}
+   default:S('rect',{x:0,y:0,width:w,height:h,class:'d-shape'},g);}
+  if(!valign||valign==='m')valign=n.va||'m';univText(g,n,tb,valign);return{w,h,shape};}
+function univText(g,n,tb,valign){const L0=linesP(n.name);if(!L0.length||!L0.some(l=>l.trim()))return;const F=noteFmt(n,U_FS);
+  const L=noteWrap(L0,F,0,Math.max(20,tb.w));const a0=n.al||tb.al||'';const al=a0==='l'?'start':a0==='r'?'end':'middle',x=al==='start'?tb.x:al==='end'?tb.x+tb.w:tb.x+tb.w/2;
+  const th=L.length*F.lh;let y=valign==='t'?tb.y+F.asc:valign==='b'?tb.y+tb.h-th+F.asc:tb.y+(tb.h-th)/2+F.asc;
+  L.forEach((l,i)=>{const t=T(g,x,y+i*F.lh,l,'d-txt d-n',al);t.setAttribute('style',F.st);});}
+
+const UF=[{k:'name',l:'Beschriftung',t:'area',rows:2},{k:'va',l:'Text senkrecht',t:'select',opts:[['','mittig'],['t','oben'],['b','unten']]}];
+const UFL=[{k:'name',l:'Beschriftung',t:'area',rows:2},{k:'lp',l:'Beschriftung',t:'select',opts:[['','unten'],['r','rechts daneben'],['l','links daneben']]}];
+const UFF=[{k:'name',l:'Titel',t:'text'},{k:'ttl',l:'Titel',t:'select',opts:[['','als Reiter oben links'],['c','oben mittig'],['l','oben links']]},{k:'fst',l:'Rahmenlinie',t:'select',opts:[['','gestrichelt'],['solid','durchgezogen']]}];
+const US=(label,icon,kind,w,h,hint,ex)=>Object.assign({label,icon,resizable:true,minW:16,minH:16,def:{w,h,name:ex&&ex.name!=null?ex.name:label},fields:UF,univ:true,render:(g,n)=>univShape(g,n,kind),hint},ex||{});
+const U_HEAD=[['','keine'],['arrow','Pfeil offen'],['fill','Pfeil gefüllt'],['tri','Dreieck (leer)'],['dia','Raute (leer)'],['diaf','Raute (gefüllt)'],['x','Kreuz']];
+const U_HM={arrow:'m-open',fill:'m-fill',tri:'m-tri',dia:'m-dia',diaf:'m-diaf',x:'m-x'};
+const U_EF=[{k:'name',l:'Beschriftung',t:'text'},{k:'h1',l:'Spitze am Start',t:'select',opts:[['','wie Werkzeug'],...U_HEAD.map(([k,l])=>[k||'none',l])]},{k:'h2',l:'Spitze am Ziel',t:'select',opts:[['','wie Werkzeug'],...U_HEAD.map(([k,l])=>[k||'none',l])]},{k:'ls',l:'Linienart',t:'select',opts:[['','wie Werkzeug'],['solid','durchgezogen'],['dash','gestrichelt'],['dot','gepunktet']]}];
+/* Spitzen und Linienart je Verbindung (h1/h2/ls), sonst wie das Werkzeug */
+function edgeMarks(e,et){const[a,b]=effMarks(e,et);const m=v=>v==null||v===''?undefined:v==='none'?null:U_HM[v]||null;const x=m(e.h1),y=m(e.h2);return[x===undefined?a:x,y===undefined?b:y];}
+function edgeDash(e,et){const v=e.ls;if(v==='solid')return'';if(v==='dash')return' d-dash';if(v==='dot')return' d-dot';return et.dash?' d-dash':'';}
+const UE=(label,icon,ex,hint)=>Object.assign({label,icon,fields:U_EF,labels:e=>({mid:e.name||''}),hint},ex);
+const UNIV={key:'univ',hash:'universal',name:'Freies Diagramm',short:'Frei',tabIcon:'univ',
+ intro:['Form links wählen und auf die Fläche klicken oder sie hierher ziehen.','Größe am Anfasser unten rechts ändern, Beschriftung rechts oder per Doppelklick bearbeiten.','Verbindung wählen, dann Start- und Zielform anklicken. Spitzen und Linienart lassen sich je Verbindung rechts umstellen.','Farbe, Schriftgröße, Fett/Kursiv und Ausrichtung über die kleine Leiste über der ausgewählten Form.'],
+ tips:['Formen lassen sich direkt aus der Werkzeugleiste auf die Fläche ziehen.','Doppelklick auf eine Form markiert ihre Beschriftung zum Überschreiben.','Ein Rahmen nimmt Formen auf: Formen darin wandern beim Verschieben mit.','Linien: Doppelklick fügt einen Knickpunkt ein.'],
+ groups:[['Grundformen','g-el',['rect','round','pill','ellipse','circle','diamond','triangle','hexagon','octagon','para','trap','star']],
+   ['Symbole','g-misc',['cyl','doc','folder','cloud','cube','callout','barrow','person','key','cert','lock','monitor']],
+   ['Ordnen','g-cont',['frame','note']]],
+ nodes:{
+  rect:US('Rechteck','sh_rect','rect',140,70,'Rechteck mit Beschriftung.'),
+  round:US('Abgerundetes Rechteck','sh_round','round',140,70,'Rechteck mit runden Ecken.'),
+  pill:US('Kapsel','u_pill','pill',140,48,'Länglich mit halbrunden Enden, z. B. für Start/Ende.'),
+  ellipse:US('Ellipse','sh_ellipse','ellipse',140,80,'Ellipse mit Beschriftung.'),
+  circle:US('Kreis','u_circle','circle',80,80,'Kreis – bleibt beim Ändern der Größe rund.'),
+  diamond:US('Raute','sh_diamond','diamond',130,90,'Raute, z. B. für Entscheidungen.'),
+  triangle:US('Dreieck','sh_triangle','triangle',120,100,'Dreieck mit Spitze nach oben.'),
+  hexagon:US('Sechseck','u_hex','hexagon',140,70,'Sechseck.'),
+  octagon:US('Achteck','u_oct','octagon',90,90,'Achteck.'),
+  para:US('Parallelogramm','u_para','para',150,60,'Parallelogramm, z. B. für Ein-/Ausgaben.'),
+  trap:US('Trapez','u_trap','trap',150,60,'Trapez.'),
+  star:US('Stern','u_star','star',100,96,'Fünfzackiger Stern.',{name:''}),
+  cyl:US('Datenbank / Speicher','u_cyl','cyl',110,90,'Zylinder für Datenbanken und Datenspeicher.',{name:'Datenbank'}),
+  doc:US('Dokument','u_doc','doc',130,80,'Blatt mit gewelltem unteren Rand.'),
+  folder:US('Ordner','u_folder','folder',130,80,'Ordner.'),
+  cloud:US('Wolke','u_cloud','cloud',160,100,'Wolke, z. B. für Internet oder Cloud-Dienste.',{name:'Internet'}),
+  cube:US('Quader','u_cube','cube',120,90,'Räumlicher Kasten, z. B. für Geräte oder Server.',{name:'Server'}),
+  callout:US('Sprechblase','u_callout','callout',150,80,'Sprechblase für Kommentare oder Aussagen.',{name:'Text'}),
+  barrow:US('Blockpfeil','u_barrow','barrow',140,60,'Breiter Pfeil nach rechts, mit Text darin.',{name:''}),
+  person:US('Person','u_person','person',50,90,'Strichmännchen mit Namen darunter.',{fields:[UF[0]]}),
+  key:US('Schlüssel','u_key','key',26,56,'Schlüssel, z. B. privater/öffentlicher Schlüssel. Farbe über die kleine Leiste (Rot, Grün …), Beschriftung unten oder daneben.',{fields:UFL}),
+  cert:US('Zertifikat','u_cert','cert',50,66,'Urkunde mit Siegel, z. B. für Zertifikate. Farbe über die kleine Leiste.',{fields:UFL}),
+  lock:US('Schloss','u_lock','lock',36,44,'Vorhängeschloss, z. B. für Verschlüsselung.',{name:'',fields:[UF[0]]}),
+  monitor:US('Bildschirm','u_monitor','monitor',120,84,'Bildschirm / Computer mit Text im Bildschirm.',{name:'PC'}),
+  frame:US('Rahmen','u_frame','frame',320,220,'Rahmen mit Titel – zum Gruppieren. Formen darin wandern beim Verschieben mit. Rechts: Titel als Reiter oder oben mittig, Linie gestrichelt oder durchgezogen; Füllfarbe über die kleine Leiste.',{fields:UFF,container:true,name:'Bereich',minW:60,minH:40}),
+  note:NOTE},
+ edges:{
+  line:UE('Linie','u_line',{},'Einfache Linie ohne Spitze.'),
+  arrow:UE('Pfeil','u_arrow',{end:'m-fill'},'Linie mit gefüllter Spitze.'),
+  arrow2:UE('Doppelpfeil','u_arrow2',{start:'m-fill',end:'m-fill'},'Spitzen an beiden Enden.'),
+  dashed:UE('Gestrichelter Pfeil','u_dash',{dash:true,end:'m-open'},'Gestrichelte Linie mit offener Spitze.'),
+  ortho:UE('Rechtwinkliger Pfeil','u_ortho',{ortho:true,sides:true,end:'m-fill',auto:papAuto},'Verläuft nur waagerecht und senkrecht. Die Kreise an den Enden wählen die Seite, an der die Linie andockt.'),
+  anchor:ANCHOR},
+ puml:null};
+UNIV.samples=[
+ {name:'Mindmap',desc:'Thema in der Mitte, Äste mit Linien',icon:'u_cloud',fn(){const m=N('ellipse',300,220,{w:170,h:80,name:'Projektwoche',hl:'b'});
+   const a=[N('round',60,60,{w:140,h:56,name:'Planung'}),N('round',560,60,{w:140,h:56,name:'Team'}),N('round',60,400,{w:140,h:56,name:'Material'}),N('round',560,400,{w:140,h:56,name:'Präsentation'})];
+   return{title:'Mindmap',font:'sans',nodes:[m,...a],edges:a.map(x=>R('line',m,x,{}))};}},
+ {name:'Netzwerk',desc:'Geräte, Server und Internet',icon:'u_cube',fn(){const c=N('cloud',300,20,{w:170,h:100,name:'Internet'}),r=N('round',320,190,{w:130,h:50,name:'Router',hl:'g'}),
+   s=N('cube',80,300,{w:120,h:90,name:'Server'}),d=N('cyl',100,450,{w:90,h:80,name:'Datenbank'}),p1=N('rect',330,320,{w:110,h:56,name:'PC 1'}),p2=N('rect',520,320,{w:110,h:56,name:'PC 2'}),
+   u=N('person',540,430,{w:50,h:90,name:'Benutzer'});
+   return{title:'Netzwerk',font:'sans',nodes:[c,r,s,d,p1,p2,u],edges:[R('arrow2',c,r,{}),R('line',r,s,{}),R('line',r,p1,{}),R('line',r,p2,{}),R('dashed',s,d,{name:'liest/schreibt'}),R('line',u,p2,{})]};}}];
+[CLASS,STATE,SEQ,ACT,UC].forEach(c=>c.cat='uml');[ER,REL].forEach(c=>c.cat='db');[STR,PAP].forEach(c=>c.cat='algo');UNIV.cat='univ';
 STATE.emptyType='initial';
-const CFG_ALL={class:CLASS,state:STATE,seq:SEQ,act:ACT,uc:UC,er:ER,rel:REL,str:STR,pap:PAP};
+const CFG_ALL={class:CLASS,state:STATE,seq:SEQ,act:ACT,uc:UC,er:ER,rel:REL,str:STR,pap:PAP,univ:UNIV};
 const CFG={};Object.keys(CFG_ALL).forEach(k=>{if(CAT_ON.includes(CFG_ALL[k].cat))CFG[k]=CFG_ALL[k];});
 const ORDER=Object.keys(CFG);
 const CAT_OF=k=>(CFG_ALL[k]||{}).cat;
@@ -1911,9 +2077,9 @@ DOCS=DOCS.filter(d=>d&&d.id&&CFG_ALL[d.type]);
 const VDOCS=()=>DOCS.filter(d=>CFG[d.type]);
 function saveIndex(){LS.set(PFX+'docs',JSON.stringify(DOCS));}
 if(!SOLO&&!LS.get(PFX+'imported')){const have=new Set(DOCS.map(d=>d.id));
-  ['umld-','dbl-','alg-'].forEach(px=>{let idx=[];try{idx=JSON.parse(LS.get(px+'docs')||'[]');}catch(_){}if(!Array.isArray(idx))return;
+  ['umld-','dbl-','alg-','fml-'].forEach(px=>{let idx=[];try{idx=JSON.parse(LS.get(px+'docs')||'[]');}catch(_){}if(!Array.isArray(idx))return;
     idx.forEach(d=>{if(!d||!d.id||!CFG_ALL[d.type]||have.has(d.id))return;const raw=LS.get(px+'doc-'+d.id);if(!raw)return;LS.set(PFX+'doc-'+d.id,raw);DOCS.push(Object.assign({},d));have.add(d.id);});});
-  {let t=null;try{t=localStorage.getItem(PFX+'theme')||['umld-','dbl-','alg-'].map(x=>localStorage.getItem(x+'theme')).find(Boolean);}catch(_){}if(t)LS.set(PFX+'theme',t);}
+  {let t=null;try{t=localStorage.getItem(PFX+'theme')||['umld-','dbl-','alg-','fml-'].map(x=>localStorage.getItem(x+'theme')).find(Boolean);}catch(_){}if(t)LS.set(PFX+'theme',t);}
   LS.set(PFX+'imported','1');saveIndex();}
 if(CAT_ON.includes('uml')&&!LS.get(PFX+'migrated')){['class','state','seq','act','uc'].forEach(k=>{let o=null;try{o=JSON.parse(LS.get('umlw1-'+k)||'null');}catch(_){}
     if(!o||!valid(k,o.data)||!(CFG_ALL[k].seq?o.data.parts.length:o.data.nodes.length))return;const id=uid(),d=o.data;
@@ -2045,7 +2211,7 @@ function ifaceDock(s){const N=s.data.nodes,socks=N.filter(n=>n.type==='isock');i
   N.filter(b=>b.type==='iball'&&b.dock).forEach(b=>{const i=N.indexOf(b),j=N.findIndex(k=>k.id===b.dock);if(j>i){N.splice(i,1);N.splice(N.findIndex(k=>k.id===b.dock)+1,0,b);}});}
 function ifaceLab(g,cx,cy,r,u,lab){const vert=Math.abs(u.y)>Math.abs(u.x);
   if(!vert)T(g,cx,cy+r+15,lab,'d-txt d-n d-halo','middle');else T(g,cx+r+6,cy+4,lab,'d-txt d-n d-halo','start');}
-function drawEdge(Lr,c,s,e,off,idx){const et=c.edges[e.type];if(!et)return;const[mS,mE]=effMarks(e,et);const A=G[e.from],B=G[e.to];
+function drawEdge(Lr,c,s,e,off,idx){const et=c.edges[e.type];if(!et)return;const[mS,mE]=edgeMarks(e,et);const A=G[e.from],B=G[e.to];
   const isSel=s.sel&&s.sel.t==='edge'&&s.sel.id===e.id;
   const g=S('g',{'data-hit':'edge','data-id':e.id,class:'ed'},Lr);let d,p1,p2,lbl=et.labels?et.labels(e):{};
   if(e.from===e.to){const lx=e.lx!=null?+e.lx:A.w+30+idx*16,ly=e.ly!=null?+e.ly:-26-idx*14;
@@ -2058,7 +2224,7 @@ function drawEdge(Lr,c,s,e,off,idx){const et=c.edges[e.type];if(!et)return;const
     if(e.a2){E0=anchorPt(A,e.a2);sE=sideOf(A,E0);}else{E0={x:A.x+A.w*(right?0.7:0.3),y:top?A.y:A.y+A.h};sE=top?'t':'b';}
     const hz=k=>k==='l'||k==='r';const pts=[S0,hz(sS)?{x:Cx,y:S0.y}:{x:S0.x,y:Cy},{x:Cx,y:Cy},hz(sE)?{x:Cx,y:E0.y}:{x:E0.x,y:Cy},E0];
     d='M'+pts.map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' L');
-    S('path',{d,class:'hit'},g);S('path',{d,class:'d-line'+(et.dash?' d-dash':'')+(isSel?' is-sel':''),'marker-start':mS?`url(#${mS})`:null,'marker-end':mE?`url(#${mE})`:null},g);
+    S('path',{d,class:'hit'},g);S('path',{d,class:'d-line'+edgeDash(e,et)+(isSel?' is-sel':''),'marker-start':mS?`url(#${mS})`:null,'marker-end':mE?`url(#${mE})`:null},g);
     if(lbl.mid){const gl=S('g',{'data-hit':'elab','data-id':e.id,class:'lab'},g);if(e.lt!=null){const ms=polyAt(pts,+e.lt);midLabel(gl,ms.a,ms.b,lbl.mid,ms.pt,null,null,null,e.lside);}else T(gl,Cx+(Cx>=cx0?6:-6),Cy<=cy0?Cy-7:Cy+17,lbl.mid,'d-txt d-n d-halo',Cx>=cx0?'start':'end');}
     POLY[e.id]=pts;if(isSel){EPH.push([S0,'1',e.a1,e.id],[E0,'2',e.a2,e.id]);LOOPH.push([Cx,Cy,e.id]);}
     return;}
@@ -2083,7 +2249,7 @@ function drawEdge(Lr,c,s,e,off,idx){const et=c.edges[e.type];if(!et)return;const
       midLabel(S('g',{'data-hit':'elab','data-id':e.id,class:'lab'},g),sp.a,sp.b,e.name,{x:c.x+sh.x,y:c.y+sh.y},null,null,null,sd);}
     if(isSel){EPH.push([p1,'1',e.a1||e.s1,e.id],[p2,'2',e.a2||e.s2,e.id]);bp.forEach((q,i)=>BENDH.push([q,i,e.id]));}
     return;}
-  S('path',{d,class:'d-line'+(et.dash?' d-dash':'')+(isSel?' is-sel':''),'marker-start':mS?`url(#${mS})`:null,'marker-end':mE?`url(#${mE})`:null},g);
+  S('path',{d,class:'d-line'+edgeDash(e,et)+(isSel?' is-sel':''),'marker-start':mS?`url(#${mS})`:null,'marker-end':mE?`url(#${mE})`:null},g);
   if(lbl.mid){const ms=e.lt!=null?polyAt(poly,+e.lt):polyMidSeg(poly);midLabel(S('g',{'data-hit':'elab','data-id':e.id,class:'lab'},g),ms.a,ms.b,lbl.mid,ms.pt,e.readDir&&e.name?e.readDir:null,{x:ms.b.x-ms.a.x,y:ms.b.y-ms.a.y},o?{x:nx0*o,y:ny0*o}:null,e.lside);}
   if(et.ortho||et.nearEnd){orthoEnd(g,p1,ux,uy,(lbl.s||[])[0],!et.smallEnd);orthoEnd(g,p2,vx,vy,(lbl.t||[])[0],!et.smallEnd);}else{endLabels(g,p1,ux,uy,lbl.s);endLabels(g,p2,vx,vy,lbl.t);}
   if(isSel){EPH.push([p1,'1',e.a1||e.s1,e.id],[p2,'2',e.a2||e.s2,e.id]);bp.forEach((q,i)=>BENDH.push([q,i,e.id]));}}
@@ -2245,6 +2411,7 @@ function seqFree(c,s){const d=s.data;if(!Array.isArray(d.nodes))d.nodes=[];if(!A
     if(n&&n.type==='fr_arrow')parrHandles(n,Ls);
     else{S('rect',{x:a.x-5,y:a.y-5,width:a.w+10,height:a.h+10,rx:3,class:'selbox'},Ls);if(n&&FREE[n.type].resizable)S('rect',{x:a.x+a.w-5,y:a.y+a.h-5,width:10,height:10,class:'handle','data-hit':'handle','data-id':n.id},Ls);}}}
 const EMPTY_ILL={
+ univ:`<svg width="150" height="92" viewBox="0 0 150 92" aria-hidden="true"><rect x="6" y="8" width="46" height="30" rx="4" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><circle cx="118" cy="23" r="16" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M29 54l20 32H9z" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2" stroke-linejoin="round"/><path d="M118 52l18 18-18 18-18-18z" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2" stroke-linejoin="round"/><path d="M52 23h42M36 40l-4 12M78 70h18" fill="none" stroke="var(--c-rel)" stroke-width="2"/><path d="M90 18l7 5-7 5M90 65l7 5-7 5" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
  state:`<svg width="150" height="92" viewBox="0 0 150 92" aria-hidden="true"><circle cx="12" cy="24" r="7" fill="var(--c-el)"/><path d="M19 24h22" fill="none" stroke="var(--c-rel)" stroke-width="2"/><path d="M36 19l6 5-6 5" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="44" y="10" width="54" height="28" rx="12" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M98 24c22 0 30 14 30 30" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-dasharray="4 3"/><path d="M123 49l5 6 5-6" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="58" width="48" height="28" rx="12" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><circle cx="20" cy="72" r="9" fill="none" stroke="var(--c-el)" stroke-width="2"/><circle cx="20" cy="72" r="4.5" fill="var(--c-el)"/></svg>`,
  seq:`<svg width="150" height="92" viewBox="0 0 150 92" aria-hidden="true"><rect x="10" y="4" width="46" height="18" rx="4" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><rect x="94" y="4" width="46" height="18" rx="4" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M33 22v66M117 22v66" stroke="var(--c-el)" stroke-width="1.6" stroke-dasharray="4 3" opacity=".7"/><rect x="28" y="34" width="10" height="44" rx="2" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><rect x="112" y="38" width="10" height="26" rx="2" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M38 40h70" fill="none" stroke="var(--c-rel)" stroke-width="2"/><path d="M104 36l7 4-7 4z" fill="var(--c-rel)"/><path d="M112 62H44" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-dasharray="4 3"/><path d="M49 57l-6 5 6 5" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
  act:`<svg width="150" height="92" viewBox="0 0 150 92" aria-hidden="true"><circle cx="20" cy="46" r="7" fill="var(--c-el)"/><path d="M27 46h11" fill="none" stroke="var(--c-rel)" stroke-width="2"/><rect x="40" y="34" width="38" height="24" rx="12" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M78 46h9" fill="none" stroke="var(--c-rel)" stroke-width="2"/><path d="M98 34l11 12-11 12-11-12z" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M98 34V18h22M98 58v16h22" fill="none" stroke="var(--c-rel)" stroke-width="2"/><rect x="120" y="8" width="26" height="20" rx="10" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><rect x="120" y="64" width="26" height="20" rx="10" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/></svg>`,
@@ -2256,8 +2423,8 @@ const EMPTY_ILL={
  uml:`<svg width="150" height="92" viewBox="0 0 150 92" aria-hidden="true"><rect x="6" y="10" width="54" height="40" rx="5" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M6 22h54M6 34h54" stroke="var(--c-el)" stroke-width="1.6" opacity=".7"/><rect x="90" y="42" width="54" height="40" rx="5" fill="var(--panel)" stroke="var(--c-el)" stroke-width="2"/><path d="M90 54h54M90 66h54" stroke="var(--c-el)" stroke-width="1.6" opacity=".7"/><path d="M60 30C80 30 74 62 88 62" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-dasharray="4 3"/><path d="M82 57l7 5-7 5" fill="none" stroke="var(--c-rel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 function showEmpty(c,on){emptyEl.hidden=!on;if(!on||emptyEl.dataset.k===c.key)return;emptyEl.dataset.k=c.key;
   const k0=c.emptyType||Object.keys(c.nodes)[0],t0=c.nodes[k0];const ill=EMPTY_ILL[c.key]||EMPTY_ILL[c.cat]||EMPTY_ILL.uml;
-  const ttl=c.key==='str'?'Leeres Struktogramm':c.key==='pap'?'Leerer Programmablaufplan':'Leeres '+c.name;
-  const txt=c.key==='str'?'Wähle links einen Block und klicke auf die Fläche oder ziehe ihn hierher.':c.cat==='uml'?'Wähle links ein Element und klicke auf die Fläche oder ziehe es hierher – oder starte hier:':'Wähle links ein Element und klicke auf die Fläche oder ziehe es hierher.';
+  const ttl=c.key==='univ'?'Leeres Diagramm':c.key==='str'?'Leeres Struktogramm':c.key==='pap'?'Leerer Programmablaufplan':'Leeres '+c.name;
+  const txt=c.key==='univ'?'Wähle links eine Form und klicke auf die Fläche oder ziehe sie hierher.':c.key==='str'?'Wähle links einen Block und klicke auf die Fläche oder ziehe ihn hierher.':c.cat==='uml'?'Wähle links ein Element und klicke auf die Fläche oder ziehe es hierher – oder starte hier:':'Wähle links ein Element und klicke auf die Fläche oder ziehe es hierher.';
   emptyEl.innerHTML=`<div class="eb">${ill}
   <p><b style="color:var(--ink)">${esc(ttl)}</b><br>${esc(txt)}</p>
   <div class="ebtn"><button class="pri" data-e="add">${c.emptyBtn?icon(c.emptyBtn.icon,16)+' '+esc(c.emptyBtn.label):icon(t0.icon,16)+' '+esc(t0.label)+' einfügen'}</button></div></div>`;}
@@ -2295,10 +2462,10 @@ function updNtb(){if(!curDoc){ntb.hidden=true;return;}const s=E(),c=C(),v=s.view
     const canRev=!!(eObj&&eT&&!eT.undirected&&!eObj.toEdge&&!eObj.toLine&&eObj.from!==eObj.to);
     const sw=obj?`<button data-n="color" title="Farbe zum Hervorheben"><span class="sw" style="background:${obj.hl?`color-mix(in srgb,${HLC.find(x=>x[0]===obj.hl)[2]} 45%,var(--nodefill))`:'var(--nodefill)'};border-color:${obj.hl?HLC.find(x=>x[0]===obj.hl)[2]:'var(--muted)'}"></span></button>`:'';
     const kb=kind==='part'&&obj?`<button data-n="kind" title="Darstellung ändern" class="kbtn">${kindIcon(obj.kind||'object')}</button>`:'';
-    const isText=kind==='node'&&obj&&obj.type==='fr_text';const isFmt=isText||(kind==='node'&&obj&&obj.type==='note'&&!s.sel.b);const curFs=isFmt?(+obj.fs||(isText?14:12.5)):0;
+    const isText=kind==='node'&&obj&&obj.type==='fr_text';const isU=kind==='node'&&obj&&!!(C().nodes[obj.type]||{}).univ;const isFmt=isText||isU||(kind==='node'&&obj&&obj.type==='note'&&!s.sel.b);const curFs=isFmt?(+obj.fs||(isText?14:isU?U_FS:12.5)):0;
     const fsb=isFmt?`<button data-n="fs" class="fsbtn" title="Schriftgröße">${String(curFs).replace('.',',')}&nbsp;px</button>`:'';
     const ALI={'':'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>','c':'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>','r':'<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'};const alSvg=k=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ALI[k]}</svg>`;
-    const tfmt=isFmt&&obj?`<span class="ntsep"></span><button data-n="tfb" class="ntf" aria-pressed="${!!obj.b}" title="Fett"><b>F</b></button><button data-n="tfi" class="ntf" aria-pressed="${!!obj.i}" title="Kursiv"><i style="font-family:serif">K</i></button><button data-n="tfu" class="ntf" aria-pressed="${!!obj.u}" title="Unterstrichen"><u>U</u></button><button data-n="tal" title="Ausrichtung">${alSvg(obj.al||'')}</button><span class="ntsep"></span>`:'';
+    const tfmt=isFmt&&obj?`<span class="ntsep"></span><button data-n="tfb" class="ntf" aria-pressed="${!!obj.b}" title="Fett"><b>F</b></button><button data-n="tfi" class="ntf" aria-pressed="${!!obj.i}" title="Kursiv"><i style="font-family:serif">K</i></button><button data-n="tfu" class="ntf" aria-pressed="${!!obj.u}" title="Unterstrichen"><u>U</u></button><button data-n="tal" title="Ausrichtung">${alSvg(isU?(obj.al==='l'?'':obj.al||'c'):(obj.al||''))}</button><span class="ntsep"></span>`:'';
     const isNum=kind==='node'&&obj&&obj.type==='fr_num';const edBtn=isNum?`<button data-n="parr" title="Zeigepfeil von dieser Nummer ziehen – danach das Ziel anklicken">${icon('sh_arrow',17)}</button>`:(kind==='node'&&ed&&!isText)?`<button data-n="edge" title="${isNote?'Anker-Linie von hier ziehen':esc(ed[1].label)+' von hier ziehen'} – danach das Ziel anklicken">${icon(isNote?'anchor':'linkfrom',17)}</button>`:'';
     const revBtn=canRev?`<button data-n="rev" title="Richtung umkehren">${icon('rev',17)}</button>`:'';
     const custom=!!(eObj&&(eObj.a1||eObj.a2||eObj.s1||eObj.s2||eObj.lx!=null||eObj.lt!=null||eObj.lside||(eObj.pts&&eObj.pts.length)||(eObj.toLine&&eObj.at!=null&&eObj.at!==0.5)));
@@ -2308,7 +2475,7 @@ function updNtb(){if(!curDoc){ntb.hidden=true;return;}const s=E(),c=C(),v=s.view
     ntb.innerHTML=kb+edBtn+revBtn+rstBtn+prst+sw+fsb+tfmt+(kind==='node'?`<button data-n="dup" title="Duplizieren (Strg+D)">${icon('copy',17)}</button>`:'')+mvBtn+`<button data-n="del" class="dng" title="Löschen (Entf)">${icon('trash',17)}</button>`
       +(kind==='part'&&obj?`<div class="ntpop kpop" hidden>${SKINDS.map(([kk,nn])=>`<button data-kind="${kk}" aria-pressed="${(obj.kind||'object')===kk}" title="${esc(nn)}">${kindIcon(kk)}<span>${esc(KSHORT[kk]||nn)}</span></button>`).join('')}</div>`:'')
       +(isFmt?`<div class="ntpop fspop" hidden>${FSIZES.map(([v,l])=>`<button data-fs="${v}" aria-pressed="${String(curFs)===v}"><span class="fsaa" style="font-size:${Math.min(+v,40)}px">Aa</span><span class="fslb">${esc(l)}</span></button>`).join('')}<div class="fsown"><span>Eigene Größe</span><input type="number" min="8" max="96" step="1" value="${curFs}" data-fsin="1"><span>px</span></div></div>`:'')
-      +(isFmt&&obj?`<div class="ntpop fspop alpop" hidden>${[['','Linksbündig'],['c','Zentriert'],['r','Rechtsbündig']].map(([k,l])=>`<button data-al="${k}" aria-pressed="${(obj.al||'')===k}"><span class="fsaa">${alSvg(k)}</span><span class="fslb">${l}</span></button>`).join('')}</div>`:'')
+      +(isFmt&&obj?`<div class="ntpop fspop alpop" hidden>${(isU?[['l','Linksbündig',''],['','Zentriert','c'],['r','Rechtsbündig','r']]:[['','Linksbündig',''],['c','Zentriert','c'],['r','Rechtsbündig','r']]).map(([k,l,ic])=>`<button data-al="${k}" aria-pressed="${(obj.al||'')===k}"><span class="fsaa">${alSvg(ic)}</span><span class="fslb">${l}</span></button>`).join('')}</div>`:'')
       +(obj?`<div class="ntpop cpop" hidden>${HLC.map(([kk,nn,col])=>`<button data-hl="${kk}" title="${nn}" aria-pressed="${(obj.hl||'')===kk}" style="background:${kk?`color-mix(in srgb,${col} 35%,var(--nodefill))`:'var(--nodefill)'};border-color:${kk?col:'var(--line)'}">${kk?'':'–'}</button>`).join('')}</div>`:'');}
   let x,y;if(box){x=v.x+(box.x+box.w)*v.k;y=v.y+box.y*v.k-8;ntb.style.transform='';}else if(kind==='edge'){x=v.x+pt.x*v.k+16;y=v.y+pt.y*v.k;ntb.style.transform='translate(0,-50%)';}else{x=v.x+pt.x*v.k;y=v.y+pt.y*v.k-10;ntb.style.transform='';}
   x=Math.min(x,svg.clientWidth-8);y=Math.max(y,40);ntb.style.left=x+'px';ntb.style.top=y+'px';ntb.hidden=false;}
@@ -2383,11 +2550,12 @@ function buildPalette(){const c=C(),U=c.cat==='uml';let h=`<div class="phead"><s
   if(c.cat==='algo'){const main=Object.entries(c.nodes).filter(([,t])=>!t.hidden&&!t.extra),ext=Object.entries(c.nodes).filter(([,t])=>!t.hidden&&t.extra);
     if(main.length)h+=`<h3 class="g-el">Symbole</h3><div class="pg g-el">`+main.map(nb).join('')+'</div>';
     if(ext.length)h+=`<h3 class="g-misc">Ergänzungen</h3><div class="pg g-misc">`+ext.map(nb).join('')+'</div>';}
+  else if(c.groups)c.groups.forEach(([t,cl,ks])=>{h+=`<h3 class="${cl}">${esc(t)}</h3><div class="pg ${cl}">`+ks.filter(k=>c.nodes[k]).map(k=>nb([k,c.nodes[k]])).join('')+'</div>';});
   else h+=`<h3 class="g-el">${c.seq?'Teilnehmer':'Elemente'}</h3><div class="pg g-el">`+Object.entries(c.nodes).filter(([,t])=>!t.hidden).map(nb).join('')+'</div>';
   if(Object.keys(c.edges).length)h+=`<h3 class="g-rel">${c.seq?'Nachrichten':U?'Beziehungen':'Verbindungen'}</h3><div class="pg g-rel">`+Object.entries(c.edges).map(([k,t])=>`<button class="tool" data-tk="edge" data-tt="${k}" title="${esc(t.label)} – Doppelklick: Werkzeug bleibt aktiv">${icon(t.icon)}<span>${esc(t.label)}</span></button>`).join('')+'</div>';
   if(c.seq)h+=`<h3 class="g-life">Lebenslinie</h3><div class="pg g-life"><button class="tool" data-tk="kill" title="Lebensende ×">${icon('kill')}<span>Lebensende (×)</span></button></div>`;
   if(c.seq)h+=`<h3 class="g-frag">Fragmente</h3><div class="pg g-frag"><button class="tool" data-tk="frag" title="Kombiniertes Fragment">${icon('frag')}<span>Kombiniertes Fragment</span></button></div>`;
-  if(c.cat!=='algo')h+=`<h3 class="g-free">Weitere Formen</h3><div class="pg g-free">`+Object.entries(FREE).filter(([k])=>!c.seq||['fr_arrow','fr_num','fr_text'].includes(k)).map(([k,t])=>`<button class="tool" data-tk="node" data-tt="${k}" title="${esc(t.label)} – ${U?'ohne UML-Bedeutung':'ohne Bedeutung im Modell'}">${icon(t.icon)}<span>${esc(t.label)}</span></button>`).join('')+'</div>';
+  if(c.cat!=='algo')h+=`<h3 class="g-free">${c.groups?'Markierungen':'Weitere Formen'}</h3><div class="pg g-free">`+Object.entries(FREE).filter(([k])=>!(c.seq||c.groups)||['fr_arrow','fr_num','fr_text'].includes(k)).map(([k,t])=>`<button class="tool" data-tk="node" data-tt="${k}" title="${esc(t.label)} – ${U?'ohne UML-Bedeutung':'ohne Bedeutung im Modell'}">${icon(t.icon)}<span>${esc(t.label)}</span></button>`).join('')+'</div>';
   pal.innerHTML=h;markTool();}
 function setPanels(k,v){SET[k]=v;saveSet();document.documentElement.classList.toggle(k,!!v);if(k==='palc')buildPalette();else renderProps();requestAnimationFrame(()=>{updInsets();applyView();});}
 let palDrag=null,palSuppress=false;const palOk=o=>!!(o&&o.closest('#stage')&&!o.closest('.bar,.ntb,.mm,.ptab,.toast'));
@@ -2664,7 +2832,7 @@ document.addEventListener('pointerdown',e=>{const r=document.documentElement;if(
   else if(inP&&!(e.target.closest&&e.target.closest('.prcol')))propOpen(true);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('propx')&&!(e.target.closest&&e.target.closest('input,textarea,select'))){propOpen(false);}});
 function diagramProps(box,s,c){head(box,c.name,c.tabIcon);const U=c.cat==='uml';
-  box.appendChild(field({k:'title',l:'Name des Diagramms',t:'text',ph:c.cat==='algo'?'z. B. Zahlenraten':c.cat==='db'?'z. B. Mitarbeiterverwaltung':'z. B. Fahrt starten',help:s.sheets&&s.sheets.length>1?(s.si?'Name dieser Arbeitsfläche – steht auf dem Reiter unten.':'Name der ersten Arbeitsfläche – gilt auch als Name der Datei und unter „Meine Diagramme“.'):'So erscheint es im Menü unter „Meine Diagramme“ und als Dateiname.'},s.data));
+  box.appendChild(field({k:'title',l:'Name des Diagramms',t:'text',ph:c.cat==='univ'?'z. B. Netzwerkplan':c.cat==='algo'?'z. B. Zahlenraten':c.cat==='db'?'z. B. Mitarbeiterverwaltung':'z. B. Fahrt starten',help:s.sheets&&s.sheets.length>1?(s.si?'Name dieser Arbeitsfläche – steht auf dem Reiter unten.':'Name der ersten Arbeitsfläche – gilt auch als Name der Datei und unter „Meine Diagramme“.'):'So erscheint es im Menü unter „Meine Diagramme“ und als Dateiname.'},s.data));
   if(c.docProps)c.docProps(box,s);
   if(c.seq)box.appendChild(field({k:'showFrame',l:'Als Rahmen „sd Name“ anzeigen',t:'check'},s.data));
   if(c.seq)box.appendChild(field({k:'numbered',l:'Nachrichten nummerieren',t:'check'},s.data));
@@ -3204,7 +3372,7 @@ $('#menuBody').addEventListener('click',e=>{const del=e.target.closest('.mdel');
   const b=e.target.closest('.mi');if(!b)return;const a=b.dataset.act;closeMenu();if(a.startsWith('theme:')){setTheme(a.slice(6));return;}if(a.startsWith('doc:')){if(a.slice(4)!==curDoc)openDoc(a.slice(4));return;}ACTIONS[a]&&ACTIONS[a]();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('present')){e.stopImmediatePropagation();setPresent(false);return;}if(e.key==='Escape'&&!menu.hidden){e.stopImmediatePropagation();closeMenu();}},true);
 
-const DESC={class:'Klassen mit Attributen und Operationen und ihre Beziehungen',state:'Zustände eines Objekts und die Übergänge dazwischen',seq:'Nachrichten zwischen Objekten in zeitlicher Reihenfolge',act:'Abläufe mit Verzweigungen, Parallelität und Zuständigkeiten',uc:'Akteure und die Funktionen, die ein System ihnen bietet',er:'Entitätstypen, Attribute und Beziehungen mit Kardinalitäten (Chen-Notation)',rel:'Tabellen mit Primär- und Fremdschlüsseln und ihre Beziehungen',str:'Nassi-Shneiderman-Diagramm (DIN 66261): Anweisungen, Verzweigungen und Schleifen als ineinander geschachtelte Blöcke',pap:'Programmablaufplan (DIN 66001): Start/Ende, Operationen, Verzweigungen, Ein-/Ausgabe und Ablauflinien'};
+const DESC={univ:'Keine feste Diagrammart: Grundformen, Symbole wie Datenbank, Wolke oder Person, Rahmen und frei einstellbare Verbindungen',class:'Klassen mit Attributen und Operationen und ihre Beziehungen',state:'Zustände eines Objekts und die Übergänge dazwischen',seq:'Nachrichten zwischen Objekten in zeitlicher Reihenfolge',act:'Abläufe mit Verzweigungen, Parallelität und Zuständigkeiten',uc:'Akteure und die Funktionen, die ein System ihnen bietet',er:'Entitätstypen, Attribute und Beziehungen mit Kardinalitäten (Chen-Notation)',rel:'Tabellen mit Primär- und Fremdschlüsseln und ihre Beziehungen',str:'Nassi-Shneiderman-Diagramm (DIN 66261): Anweisungen, Verzweigungen und Schleifen als ineinander geschachtelte Blöcke',pap:'Programmablaufplan (DIN 66001): Start/Ende, Operationen, Verzweigungen, Ein-/Ausgabe und Ablauflinien'};
 function chooser(locked){const p=mk('p',null,locked?'Welches Diagramm möchtest du erstellen?':'Welche Diagrammart soll das neue Diagramm haben?');const nodes=[p];
   CAT_ON.forEach(ck=>{const ks=ORDER.filter(k=>CFG[k].cat===ck);if(!ks.length)return;
     if(!SOLO){const h=mk('h3',{className:'chcat'});ccVars(h,ck);h.textContent=CATS[ck].title;nodes.push(h);}
@@ -4019,7 +4187,7 @@ function parrAddBend(n,pt){parrNorm(n);const V=[[n.ax,n.ay],...(n.pts||[]),[n.bx
     let q;if(pt){const t=Math.max(0,Math.min(1,((pt[0]-x1)*dx+(pt[1]-y1)*dy)/l2));q=[x1+dx*t,y1+dy*t];const d=Math.hypot(pt[0]-q[0],pt[1]-q[1]);if(d<bd){bd=d;bi=i;best=pt;}}
     else{const d=-Math.sqrt(l2);if(d<bd){bd=d;bi=i;const L=Math.sqrt(l2);best=[(x1+x2)/2-dy/L*24,(y1+y2)/2+dx/L*24];}}}
   commit();n.pts=n.pts||[];n.pts.splice(bi,0,[Math.round(best[0]),Math.round(best[1])]);parrNorm(n);render();renderProps();}
-delete FREE.fr_arrow.props;delete FREE.fr_num.props;
+delete FREE.fr_arrow.props;FREE.fr_arrow.fields=[{k:'head',l:'Spitze',t:'select',opts:[['','am Ende'],['both','an beiden Enden'],['none','keine (nur Linie)']]},{k:'ls',l:'Linienart',t:'select',opts:[['','durchgezogen'],['dash','gestrichelt'],['dot','gepunktet']]}];delete FREE.fr_num.props;
 FREE.fr_arrow.hint='Dünner Pfeil mit Spitze, um auf ein Element zu zeigen. Anfang und Spitze an den runden Anfassern ziehen, den ganzen Pfeil an der Linie verschieben. Doppelklick auf die Linie setzt einen Knickpunkt, Doppelklick auf einen Knickpunkt entfernt ihn. Farbe und Zurücksetzen über die kleine Leiste.';
 FREE.fr_text.hint='Freier Text ohne Rahmen. Schriftgröße, fett/kursiv/unterstrichen, Ausrichtung und Farbe stellst du in der kleinen Leiste über dem ausgewählten Text ein.';
 delete FREE.fr_text.props;
@@ -4079,6 +4247,92 @@ render=function(){_r.apply(this,arguments);if(busy||!curDoc)return;const s=E();i
     if(!e.fromPin){const id=near(e.from,P[0]);if(id){e.fromPin=id;ch=true;}}
     if(!e.toPin){const id=near(e.to,P[P.length-1]);if(id){e.toPin=id;ch=true;}}});
   if(ch){busy=true;try{_r.apply(this,arguments);}finally{busy=false;}}};})();
+/* ---------- Textfeld mit Teilformatierung (ab 1.5.35) ----------
+   n.rt = [[{t,b,i,u,s,c,fs}, …], …]  (Zeilen aus Abschnitten); n.name = reiner Text (Zeilen mit \n).
+   Ohne Teilformatierung fehlt n.rt, dann gilt freeText wie bisher. */
+const RT_COL=[['','Standard',''],['y','Gelb','#B48A00'],['g','Grün','#2E8A45'],['b','Blau','#2563C9'],['r','Rot','#BF3A2B'],['v','Lila','#7A4CC4'],['k','Grau','#66716C'],['t','Türkis','#31A6A1']];
+const RT_FS=['','10','12','14','16','18','20','24','28','32','40'];
+const rtEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rtSame=(a,b)=>['b','i','u','s','c','fs'].every(k=>(a[k]||'')===(b[k]||''));
+const rtPlain=n=>Array.isArray(n.rt)?n.rt.map(l=>l.map(r=>r.t).join('')).join('\n'):String(n.name||'');
+const rtHasFmt=rt=>rt.some(l=>l.some(r=>r.b||r.i||r.u||r.s||r.c||r.fs));
+/* DOM des Editors -> Zeilen */
+function rtParse(root){const lines=[[]];let blockEnd=false;const cur=()=>lines[lines.length-1];const nl=()=>lines.push([]);
+  const colOf=v=>{v=String(v||'').toLowerCase().replace(/\s/g,'');if(!v)return null;if(v==='#000001'||v==='rgb(0,0,1)')return'';const m=RT_COL.find(c=>c[2]&&(c[2].toLowerCase()===v||rgbHex(v)===c[2].toLowerCase()));return m?m[0]:null;};
+  const rgbHex=v=>{const m=v.match(/^rgb\((\d+),(\d+),(\d+)\)$/);return m?'#'+[1,2,3].map(i=>(+m[i]).toString(16).padStart(2,'0')).join(''):v;};
+  const walk=(el,st)=>{el.childNodes.forEach(x=>{
+    if(x.nodeType===3){const t=x.nodeValue.replace(/[\r\n]+/g,' ').replace(/ /g,' ');if(!t)return;if(blockEnd){nl();blockEnd=false;}const L=cur(),r=Object.assign({t},st);const p=L[L.length-1];if(p&&rtSame(p,r))p.t+=t;else L.push(r);return;}
+    if(x.nodeType!==1)return;const tg=x.tagName.toLowerCase();
+    if(tg==='br'){const par=x.parentNode;const isLast=par&&par!==root&&/^(div|p)$/i.test(par.tagName)&&!x.nextSibling;if(isLast)return;if(blockEnd){nl();blockEnd=false;}nl();return;}
+    const s=Object.assign({},st);
+    if(tg==='b'||tg==='strong')s.b=true;if(tg==='i'||tg==='em')s.i=true;if(tg==='u')s.u=true;if(tg==='s'||tg==='strike'||tg==='del')s.s=true;
+    const cs=x.style||{};if(cs.fontWeight&&(cs.fontWeight==='bold'||+cs.fontWeight>=600))s.b=true;if(cs.fontStyle==='italic')s.i=true;
+    const td=(cs.textDecoration||cs.textDecorationLine||'');if(/underline/.test(td))s.u=true;if(/line-through/.test(td))s.s=true;
+    if(tg==='font'&&x.getAttribute('color')!=null){const c=colOf(x.getAttribute('color'));if(c!=null){if(c)s.c=c;else delete s.c;}}
+    if(x.dataset&&x.dataset.c!=null){if(x.dataset.c)s.c=x.dataset.c;else delete s.c;}else if(cs.color){const c=colOf(cs.color);if(c!=null){if(c)s.c=c;else delete s.c;}}
+    if(x.dataset&&x.dataset.fs!=null){if(x.dataset.fs)s.fs=x.dataset.fs;else delete s.fs;}
+    const block=/^(div|p|li)$/.test(tg);
+    if(block){if(cur().length||blockEnd)nl();blockEnd=false;}
+    walk(x,s);
+    if(block)blockEnd=true;});};
+  walk(root,{});
+  return lines.map(l=>l.filter(r=>r.t).map(r=>{const o={t:r.t};['b','i','u','s'].forEach(k=>{if(r[k])o[k]=true;});if(r.c)o.c=r.c;if(r.fs)o.fs=r.fs;return o;}));}
+/* Zeilen -> HTML für den Editor */
+function rtHTML(rt){return rt.map(l=>'<div>'+(l.length?l.map(r=>{let h=rtEsc(r.t);if(r.b)h='<b>'+h+'</b>';if(r.i)h='<i>'+h+'</i>';if(r.u)h='<u>'+h+'</u>';if(r.s)h='<s>'+h+'</s>';
+  if(r.c){const c=RT_COL.find(x=>x[0]===r.c);h=`<span data-c="${r.c}" style="color:${c?c[2]:''}">${h}</span>`;}if(r.fs)h=`<span data-fs="${r.fs}" style="font-size:${Math.min(+r.fs,28)}px">${h}</span>`;return h;}).join(''):'<br>')+'</div>').join('');}
+
+/* Zeichnen */
+const _freeText0=freeText;
+freeText=function(g,n){if(Array.isArray(n.rt)&&rtPlain(n)!==String(n.name==null?'':n.name))delete n.rt;if(!Array.isArray(n.rt)||!n.rt.length)return _freeText0(g,n);
+  const base=Math.max(8,Math.min(96,+n.fs||14)),Z=FZ();const L=n.rt.map(l=>l.length?l:[{t:''}]);
+  const lineH=L.map(l=>Math.max(...l.map(r=>+r.fs||base))*Z*1.3),lw=L.map(l=>l.reduce((a,r)=>a+tw(r.t,+r.fs||base,false,(r.b||n.b)?700:400,!!(r.i||n.i)),0));
+  let w=Math.ceil(Math.max(20,...lw))+6;const h=Math.round(lineH.reduce((a,b)=>a+b,0)+base*Z*0.2);
+  const al=n.al==='c'?'middle':n.al==='r'?'end':'start',x=n.al==='c'?w/2:n.al==='r'?w-3:3;let y=0;
+  L.forEach((l,i)=>{const mx=Math.max(...l.map(r=>+r.fs||base))*Z;y+=i?lineH[i]:mx;
+    const t=S('text',{x,y:y.toFixed(1),class:'d-txt d-ftxt','text-anchor':al,'xml:space':'preserve'},g);t.setAttribute('style','font-size:'+(base*Z).toFixed(1)+'px'+(n.b?';font-weight:700':'')+(n.i?';font-style:italic':''));
+    l.forEach(r=>{const sp=document.createElementNS('http://www.w3.org/2000/svg','tspan');sp.textContent=r.t;let st='';if(r.fs)st+='font-size:'+(+r.fs*Z).toFixed(1)+'px;';if(r.b)st+='font-weight:700;';if(r.i)st+='font-style:italic;';
+      const dec=[(r.u||n.u)?'underline':'',r.s?'line-through':''].filter(Boolean).join(' ');if(dec)st+='text-decoration:'+dec+';';if(st)sp.setAttribute('style',st);if(r.c)sp.setAttribute('class','rc-'+r.c);t.appendChild(sp);});
+});
+  return{w,h};};
+
+/* Eigenschaften: Editor mit Teilformatierung */
+FREE.fr_text.fields=[];FREE.fr_text.render=(g,n)=>freeText(g,n);
+FREE.fr_text.props=function(box,n){const w=document.createElement('div');w.className='fld rtf';
+  w.innerHTML=`<label for="pf-rich">Text</label><div class="rtbar" role="toolbar" aria-label="Textteile formatieren">
+   <button type="button" data-rc="bold" title="Fett (Strg+B)"><b>F</b></button><button type="button" data-rc="italic" title="Kursiv (Strg+I)"><i style="font-family:serif">K</i></button><button type="button" data-rc="underline" title="Unterstrichen (Strg+U)"><u>U</u></button><button type="button" data-rc="strikeThrough" title="Durchgestrichen"><s>S</s></button>
+   <span class="rtsep"></span><button type="button" data-rp="col" title="Textfarbe" class="rtcolb">A<span class="rtcl"></span></button><button type="button" data-rp="fs" title="Schriftgröße">Größe ▾</button>
+   <span class="rtsep"></span><button type="button" data-rc="clear" title="Formatierung des markierten Textes entfernen">${icon('tw_clear',14)}</button>
+   <div class="rtpop" data-p="col" hidden>${RT_COL.map(([k,l,c])=>`<button type="button" data-col="${k}" title="${l}"><span style="background:${c||'var(--ink)'}"></span>${l}</button>`).join('')}</div>
+   <div class="rtpop" data-p="fs" hidden>${RT_FS.map(v=>`<button type="button" data-fsz="${v}">${v?v+' px':'Standard'}</button>`).join('')}</div></div>
+   <div id="pf-rich" class="rted" contenteditable="true" spellcheck="false"></div><small>Text markieren und dann formatieren. Größe, Ausrichtung und Farbe für das ganze Textfeld stellst du in der kleinen Leiste ein.</small>`;
+  box.appendChild(w);const ed=w.querySelector('#pf-rich');
+  const rt=Array.isArray(n.rt)?n.rt:String(n.name||'').split('\n').map(t=>t?[{t}]:[]);ed.innerHTML=rtHTML(rt);
+  ed.style.fontSize=Math.min(+n.fs||14,22)+'px';if(n.b)ed.style.fontWeight='700';if(n.i)ed.style.fontStyle='italic';
+  let dirty=false;ed.addEventListener('focus',()=>dirty=false);
+  const sync=()=>{if(!dirty){commit();dirty=true;}const L=rtParse(ed);n.name=L.map(l=>l.map(r=>r.t).join('')).join('\n');if(rtHasFmt(L))n.rt=L;else delete n.rt;render();};
+  ed.addEventListener('input',sync);
+  ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t);});
+  ed.addEventListener('keydown',e=>{if(e.key==='Escape'){ed.blur();}e.stopPropagation();});
+  let sv=null;const save=()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))sv=s.getRangeAt(0).cloneRange();};
+  const rest=()=>{if(document.activeElement===ed&&ed.contains(getSelection().anchorNode))return;ed.focus();if(sv){const s=getSelection();s.removeAllRanges();s.addRange(sv);}};
+  ed.addEventListener('keyup',save);ed.addEventListener('mouseup',save);ed.addEventListener('blur',save);
+  const pops=[...w.querySelectorAll('.rtpop')];const closeP=()=>pops.forEach(p=>p.hidden=true);
+  const exec=(c,v)=>{rest();try{document.execCommand('styleWithCSS',false,false);}catch(_){}document.execCommand(c,false,v);};
+  const wrapAttr=(attr,val,css)=>{exec('fontSize','7');const NEW=[];ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');NEW.push(sp);sp.dataset[attr]=val;if(css)sp.setAttribute('style',css);while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp);});
+    /* innere Angaben derselben Art entfernen, damit die neue gilt */
+    NEW.forEach(sp=>sp.querySelectorAll(attr==='c'?'[data-c],font[color]':'[data-fs]').forEach(x=>{if(x.tagName==='FONT'){x.removeAttribute('color');return;}delete x.dataset[attr];x.style[attr==='c'?'color':'fontSize']='';}));};
+  w.addEventListener('mousedown',e=>{if(e.target.closest('.rtbar button'))e.preventDefault();});
+  w.querySelector('.rtbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.rp){const p=w.querySelector(`.rtpop[data-p="${b.dataset.rp}"]`);const was=p.hidden;closeP();p.hidden=!was;return;}
+    if(b.dataset.rc==='clear'){exec('removeFormat');rest();const s=getSelection();if(s.rangeCount&&!s.isCollapsed){/* Farbe/Größe der Auswahl: auf Standard setzen */wrapAttr('c','','');wrapAttr('fs','','');}sync();closeP();return;}
+    if(b.dataset.rc){exec(b.dataset.rc);sync();return;}
+    if(b.dataset.col!=null){const k=b.dataset.col,c=RT_COL.find(x=>x[0]===k);wrapAttr('c',k,k?'color:'+c[2]:'');sync();closeP();return;}
+    if(b.dataset.fsz!=null){const v=b.dataset.fsz;wrapAttr('fs',v,v?'font-size:'+Math.min(+v,28)+'px':'');sync();closeP();return;}});
+  document.addEventListener('mousedown',e=>{if(!w.contains(e.target))closeP();},{capture:true});};
+/* Doppelklick / neues Textfeld: Editor fokussieren und alles markieren */
+const _focusProps0=focusProps;
+focusProps=function(selectAll){const ed=props.querySelector('#pf-rich');if(!ed)return _focusProps0(selectAll);if(SET.propc)document.documentElement.classList.add('propx');if(!matchMedia('(pointer:fine)').matches)return;
+  setTimeout(()=>{ed.focus();const r=document.createRange();r.selectNodeContents(ed);if(selectAll==='end')r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);},30);};
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
 const THEME_IC={dark:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
 const curTheme=()=>root.dataset.theme==='dark'||root.dataset.theme==='light'?root.dataset.theme:(mq.matches?'dark':'light');
